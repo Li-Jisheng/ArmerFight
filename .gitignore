@@ -1,0 +1,22 @@
+# 各类临时文件夹
+Binaries
+Build
+DerivedDataCache
+Intermediate
+Saved
+.vs
+
+# 编译器生成文件
+.sln
+.suo
+.opensdf
+.sdf
+.VC.db
+.VC.opendb
+
+# 某些插件的生成文件
+PluginsBinaries
+PluginsIntermediate
+
+# 这里的排除项是为了防止本地开发配置干扰他人
+ConfigDefaultEditorPerProjectUserSettings.ini

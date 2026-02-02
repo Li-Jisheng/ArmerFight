@@ -177,10 +177,12 @@ protected:
 	AShooterWeapon* FindWeaponOfType(TSubclassOf<AShooterWeapon> WeaponClass) const;
 
 	/** Called when this character's HP is depleted */
-	void Die();
+	void Die() override;
 
 	/** HP 同步回调，用于客户端更新 UI */
 	virtual void OnRep_CurrentHP() override;
+
+	void HandleDeathEffects() override;
 
 	/** Called to allow Blueprint code to react to this character's death */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Shooter", meta = (DisplayName = "On Death"))

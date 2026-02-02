@@ -31,6 +31,14 @@ void AShooterCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	DOREPLIFETIME(AShooterCharacter, CurrentWeapon);
 }
 
+void AShooterCharacter::OnRep_CurrentWeapon()
+{
+	if (IsValid(CurrentWeapon))
+	{
+		AttachWeaponMeshes(CurrentWeapon);
+	}
+}
+
 void AShooterCharacter::BeginPlay()
 {
 	Super::BeginPlay();
@@ -44,6 +52,7 @@ void AShooterCharacter::BeginPlay()
 	// 在生成时自动添加默认武器
 	if (HasAuthority() && DefaultWeaponClass)
 	{
+		UE_LOG(LogTemp, Warning, TEXT("---------------------Server will add Weapon!!!!!!!!!!------------------------"))
 		AddWeaponClass(DefaultWeaponClass);
 	}
 }
@@ -141,7 +150,7 @@ bool AShooterCharacter::Server_DoStartFiring_Validate() { return true; }
 void AShooterCharacter::Server_DoStartFiring_Implementation()
 {
 	// 服务器收到请求后执行
-	if (IsValid(CurrentWeapon && !IsDead()))
+	if (IsValid(CurrentWeapon) && !IsDead())
 	{
 		CurrentWeapon->StartFiring();
 	}
@@ -241,6 +250,8 @@ void AShooterCharacter::AddWeaponClass(const TSubclassOf<AShooterWeapon>& Weapon
 	// 确保这个逻辑只在服务器运行
 	if (!HasAuthority()) return;
 
+	UE_LOG(LogTemp, Warning, TEXT("---------------------Server begin to add Weapon!!!!!!!!!!------------------------"))
+
 	// do we already own this weapon?
 	AShooterWeapon* OwnedWeapon = FindWeaponOfType(WeaponClass);
 
@@ -318,20 +329,7 @@ void AShooterCharacter::Die()
 {
 	Super::Die();
 
-	// deactivate the weapon
-	if (IsValid(CurrentWeapon))
-	{
-		CurrentWeapon->DeactivateWeapon();
-	}
-
-	// disable controls
-	DisableInput(nullptr);
-
-	// reset the bullet counter UI
-	OnBulletCountUpdated.Broadcast(0, 0);
-
-	// call the BP handler
-	BP_OnDeath();
+	
 
 	// schedule character respawn
 	GetWorld()->GetTimerManager().SetTimer(RespawnTimer, this, &AShooterCharacter::OnRespawn, RespawnTime, false);
@@ -340,6 +338,30 @@ void AShooterCharacter::Die()
 void AShooterCharacter::OnRep_CurrentHP()
 {
 	OnDamaged.Broadcast(FMath::Max(0.0f, CurrentHP / MaxHP));
+}
+
+void AShooterCharacter::HandleDeathEffects()
+{
+	Super::HandleDeathEffects();
+
+	// deactivate the weapon
+	if (IsValid(CurrentWeapon))
+	{
+		CurrentWeapon->DeactivateWeapon();
+	}
+
+	if (IsLocallyControlled())
+	{
+		// disable controls
+		DisableInput(nullptr);
+
+		// reset the bullet counter UI
+		OnBulletCountUpdated.Broadcast(0, 0);
+
+	}
+
+	// call the BP handler
+	BP_OnDeath();
 }
 
 

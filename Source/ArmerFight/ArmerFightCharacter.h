@@ -78,15 +78,22 @@ public:
 	virtual float TakeDamage(float Damage, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
 protected:
-	/** 死亡表现函数（由子类实现具体的动画/效果） */
+	/** 处理死亡逻辑 */
 	virtual void Die();
 
 	/** HP 同步回调，用于客户端更新 UI */
 	UFUNCTION()
 	virtual void OnRep_CurrentHP();
 
-	/** 客户端执行物理布娃娃效果 */
-	void EnableRagdoll();
+	/** bIsDead 同步回调 */
+	UFUNCTION()
+	virtual void OnRep_IsDead();
+
+	/** 处理死亡效果 */
+	virtual void HandleDeathEffects();
+
+	///** 客户端执行物理布娃娃效果 */
+	//void EnableRagdoll();
 
 	/** Called from Input Actions for movement input */
 	void MoveInput(const FInputActionValue& Value);

@@ -101,35 +101,44 @@ void AArmerFightCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 
 void AArmerFightCharacter::Die()
 {
-	if (bIsDead) return;
+	if (!HasAuthority() || bIsDead) return;
 	bIsDead = true;
 
-	
-	if (HasAuthority())
+	// 服务器获取 GameMode，并执行加分逻辑
+	if (AShooterGameMode* Server_GameMode = Cast<AShooterGameMode>(GetWorld()->GetAuthGameMode()))
 	{
-		// 服务器获取 GameMode，并执行加分逻辑
-		if (AShooterGameMode* Server_GameMode = Cast<AShooterGameMode>(GetWorld()->GetAuthGameMode()))
-		{
-			Server_GameMode->IncrementTeamScore(TeamByte);
-		}
+		Server_GameMode->IncrementTeamScore(TeamByte);
 	}
 
-	// 2. 通用死亡状态处理
-	Tags.Add(DeathTag);
-	GetCharacterMovement()->StopMovementImmediately();
-
-	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	GetCapsuleComponent()->SetCollisionResponseToAllChannels(ECR_Ignore);
-
-	// 3. 渲染表现逻辑（确保服务器不运行渲染开销）
-	if (!IsNetMode(NM_DedicatedServer))
-	{
-		EnableRagdoll();
-	}
+	// 服务器取消死亡对象的相关物理效果
+	HandleDeathEffects();
 }
 
 void AArmerFightCharacter::OnRep_CurrentHP()
 {
+}
+
+void AArmerFightCharacter::OnRep_IsDead()
+{
+	// 客户端同步取消死亡角色的物理效果
+	if (bIsDead)
+	{
+		HandleDeathEffects();
+	}
+}
+
+void AArmerFightCharacter::HandleDeathEffects()
+{
+	// 2. 通用死亡状态处理
+	Tags.Add(DeathTag);
+
+	// 停止移动
+	GetCharacterMovement()->StopMovementImmediately();
+	GetCharacterMovement()->DisableMovement();
+
+	// 禁用胶囊体
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	GetCapsuleComponent()->SetCollisionResponseToAllChannels(ECR_Ignore);
 }
 
 void AArmerFightCharacter::MoveInput(const FInputActionValue& Value)

@@ -130,22 +130,28 @@ void AShooterNPC::OnSemiWeaponRefire()
 
 void AShooterNPC::Die()
 {
+	Super::Die();
+
 	// call the delegate
 	OnPawnDeath.Broadcast();
 
-	// disable capsule collision
-	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-
-	// stop movement
-	GetCharacterMovement()->StopActiveMovement();
-
-	// enable ragdoll physics on the third person mesh
-	GetMesh()->SetCollisionProfileName(RagdollCollisionProfile);
-	GetMesh()->SetSimulatePhysics(true);
-	GetMesh()->SetPhysicsBlendWeight(1.0f);
-
 	// schedule actor destruction
 	GetWorld()->GetTimerManager().SetTimer(DeathTimer, this, &AShooterNPC::DeferredDestruction, DeferredDestructionTime, false);
+}
+
+void AShooterNPC::HandleDeathEffects()
+{
+	Super::HandleDeathEffects();
+
+	if (!IsNetMode(NM_DedicatedServer)) {
+		// stop movement
+		GetCharacterMovement()->StopActiveMovement();
+
+		// enable ragdoll physics on the third person mesh
+		GetMesh()->SetCollisionProfileName(RagdollCollisionProfile);
+		GetMesh()->SetSimulatePhysics(true);
+		GetMesh()->SetPhysicsBlendWeight(1.0f);
+	}
 }
 
 void AShooterNPC::DeferredDestruction()

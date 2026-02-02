@@ -122,6 +122,9 @@ protected:
 	/** Called when HP is depleted and the character should die */
 	void Die();
 
+	/** 处理死亡效果 */
+	void HandleDeathEffects() override;
+
 	/** Called after death to destroy the actor */
 	void DeferredDestruction();
 

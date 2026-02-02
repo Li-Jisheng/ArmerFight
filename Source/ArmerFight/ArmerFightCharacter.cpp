@@ -104,14 +104,23 @@ void AArmerFightCharacter::Die()
 	if (!HasAuthority() || bIsDead) return;
 	bIsDead = true;
 
-	// 服务器获取 GameMode，并执行加分逻辑
-	if (AShooterGameMode* Server_GameMode = Cast<AShooterGameMode>(GetWorld()->GetAuthGameMode()))
+	// 服务器获取 GameMode
+	AShooterGameMode* Server_GameMode = Cast<AShooterGameMode>(GetWorld()->GetAuthGameMode());
+
+	// 执行加分逻辑
+	if (Server_GameMode)
 	{
 		Server_GameMode->IncrementTeamScore(TeamByte);
 	}
 
 	// 服务器取消死亡对象的相关物理效果
 	HandleDeathEffects();
+
+	// 服务器判定游戏胜负
+	if (Server_GameMode)
+	{
+		Server_GameMode->CheckWinLossConditions();
+	}
 }
 
 void AArmerFightCharacter::OnRep_CurrentHP()

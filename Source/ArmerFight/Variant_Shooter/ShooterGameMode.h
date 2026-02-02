@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+#include "ArmerFight.h"
 #include "ShooterGameMode.generated.h"
 
 class UShooterUI;
@@ -33,6 +34,12 @@ public:
 
 	/** Increases the score for the given team */
 	void IncrementTeamScore(uint8 TeamByte);
+
+	/** 检查游戏胜负的逻辑 */
+	void CheckWinLossConditions();
+
+	/** 游戏结束时设置胜负状态 */
+	void EndGame(EGameOverStatus Status);
 
 	/** 用于 PlayerController 获取 UI 类型 */
 	TSubclassOf<UShooterUI> GetShooterUIClass() const { return ShooterUIClass; }

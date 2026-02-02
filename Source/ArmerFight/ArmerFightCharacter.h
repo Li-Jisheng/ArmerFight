@@ -124,6 +124,8 @@ protected:
 	
 
 public:
+	/** ·µ»ØbIsDead */
+	bool IsDead() const { return bIsDead; }
 
 	/** Returns the first person mesh **/
 	USkeletalMeshComponent* GetFirstPersonMesh() const { return FirstPersonMesh; }

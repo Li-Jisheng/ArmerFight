@@ -22,8 +22,9 @@ void AArmerFightGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
-	// 将 TeamScores 标记为从服务器复制到所有客户端
+	// 将同步变量从服务器复制到所有客户端
 	DOREPLIFETIME(AArmerFightGameState, TeamScores);
+	DOREPLIFETIME(AArmerFightGameState, GameOverStatus);
 }
 
 void AArmerFightGameState::AddScore(uint8 TeamIndex)
@@ -53,4 +54,34 @@ void AArmerFightGameState::OnRep_TeamScores()
 			}
 		}
 	}
+}
+
+void AArmerFightGameState::OnRep_GameOverStatus()
+{
+	// 获取本地玩家控制器
+	APlayerController* Client_PlayerController = GetWorld()->GetFirstPlayerController();
+
+	// 检查是否是本地控制
+	if (Client_PlayerController && Client_PlayerController->IsLocalController())
+	{
+		// 获取 UI 管理器
+		AShooterPlayerController* ShooterPlayerController = Cast<AShooterPlayerController>(Client_PlayerController);
+		if (ShooterPlayerController && ShooterPlayerController->GetUIManager())
+		{
+			// 调用UI管理器
+			if (GameOverStatus == EGameOverStatus::Victory)
+			{
+				UE_LOG(LogTemp, Log, TEXT("客户端显示：你赢了！"));
+			}
+			else if (GameOverStatus == EGameOverStatus::GameOver)
+			{
+				UE_LOG(LogTemp, Log, TEXT("客户端显示：你输了！"));
+			}
+		}
+	}
+}
+
+void AArmerFightGameState::SetGameOverStatus(EGameOverStatus NewStatus)
+{
+	GameOverStatus = NewStatus;
 }
